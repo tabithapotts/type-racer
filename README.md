@@ -138,3 +138,15 @@ As a user, I want to see my accuracy as a percentage, so that I know whether I a
 As a user, I want a clear results panel after each test, so that I can understand my performance at a glance.
 
 - The panel shows WPM, accuracy, time taken and difficulty level.
+
+## Credits
+
+### Media
+
+- Typewriter logo: [Simple old typewriter](https://publicdomainvectors.org/en/free-clipart/Simple-old-typewriter/71938.html) from Public Domain Vectors (public domain).
+
+### Libraries and fonts
+
+- [Bootstrap 5](https://getbootstrap.com/) for layout and components.
+- [Font Awesome](https://fontawesome.com/) for the button and instruction icons.
+- [Google Fonts](https://fonts.google.com/): [Alegreya](https://fonts.google.com/specimen/Alegreya) and [Nunito](https://fonts.google.com/specimen/Nunito).
