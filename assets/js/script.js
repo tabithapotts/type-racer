@@ -36,13 +36,14 @@ function getRandomText(level) {
 function displayRandomText() {
     const level = difficultySelect.value;
     sampleTextDiv.textContent = getRandomText(level);
-    resultLevel.textContent = difficultySelect.options[difficultySelect.selectedIndex].text;
 }
 
 // Timer elements and state
 const startButton = document.getElementById("start-btn");
 const stopButton = document.getElementById("stop-btn");
 const resultTime = document.getElementById("result-time");
+const userInput = document.getElementById("user-input");
+const resultWpm = document.getElementById("result-wpm");
 
 let startTime = null;
 
@@ -53,6 +54,7 @@ function startTest() {
     startTime = performance.now();
     startButton.disabled = true;
     stopButton.disabled = false;
+    enableTextArea();
 }
 
 /**
@@ -62,10 +64,25 @@ function stopTest() {
     const endTime = performance.now();
     const elapsedSeconds = (endTime - startTime) / 1000;
 
+    const correctWords = countCorrectWords(sampleTextDiv.textContent, userInput.value);
+    const wpm = calculateWpm(correctWords, elapsedSeconds);
+
     displayTime(elapsedSeconds);
+    displayWpm(wpm);
+    displayLevel();
 
     stopButton.disabled = true;
     startButton.disabled = false;
+    userInput.disabled = true;
+}
+
+/**
+ * Clears any text from the last test, lets the user type, and puts the cursor in the box.
+ */
+function enableTextArea() {
+    userInput.value = "";
+    userInput.disabled = false;
+    userInput.focus();
 }
 
 /**
@@ -73,6 +90,58 @@ function stopTest() {
  */
 function displayTime(seconds) {
     resultTime.textContent = seconds.toFixed(2);
+}
+
+/**
+ * Splits text into a list of words, ignoring extra spaces and line breaks.
+ */
+function splitIntoWords(text) {
+    return text.trim().split(/\s+/).filter(word => word !== "");
+}
+
+/**
+ * Counts how many words the user typed correctly. Each typed word is compared
+ * with the word in the same position in the sample text, so "dog." only counts
+ * if it matches exactly, including capitals and punctuation.
+ */
+function countCorrectWords(sampleText, typedText) {
+    const sampleWords = splitIntoWords(sampleText);
+    const typedWords = splitIntoWords(typedText);
+    let correctCount = 0;
+
+    for (let i = 0; i < typedWords.length; i++) {
+        if (typedWords[i] === sampleWords[i]) {
+            correctCount++;
+        }
+    }
+
+    return correctCount;
+}
+
+/**
+ * Works out words per minute from the number of correct words and the time
+ * taken in seconds, rounded to a whole number.
+ */
+function calculateWpm(correctWords, seconds) {
+    if (seconds <= 0) {
+        return 0;
+    }
+    const minutes = seconds / 60;
+    return Math.round(correctWords / minutes);
+}
+
+/**
+ * Shows the WPM score in the results area.
+ */
+function displayWpm(wpm) {
+    resultWpm.textContent = wpm;
+}
+
+/**
+ * Shows the difficulty level of the test in the results area, e.g. "Medium".
+ */
+function displayLevel() {
+    resultLevel.textContent = difficultySelect.options[difficultySelect.selectedIndex].text;
 }
 
 // Show a new text whenever the user changes the difficulty
@@ -84,6 +153,9 @@ stopButton.addEventListener("click", stopTest);
 
 // The test hasn't started yet, so there is nothing to stop
 stopButton.disabled = true;
+
+// Users can only type while a test is running
+userInput.disabled = true;
 
 // Show a text as soon as the page loads
 displayRandomText();
