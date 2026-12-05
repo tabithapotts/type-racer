@@ -39,8 +39,51 @@ function displayRandomText() {
     resultLevel.textContent = difficultySelect.options[difficultySelect.selectedIndex].text;
 }
 
+// Timer elements and state
+const startButton = document.getElementById("start-btn");
+const stopButton = document.getElementById("stop-btn");
+const resultTime = document.getElementById("result-time");
+
+let startTime = null;
+
+/**
+ * Starts the test: records the start time and swaps which button is enabled.
+ */
+function startTest() {
+    startTime = performance.now();
+    startButton.disabled = true;
+    stopButton.disabled = false;
+}
+
+/**
+ * Ends the test: works out how long it took and shows it in the results area.
+ */
+function stopTest() {
+    const endTime = performance.now();
+    const elapsedSeconds = (endTime - startTime) / 1000;
+
+    displayTime(elapsedSeconds);
+
+    stopButton.disabled = true;
+    startButton.disabled = false;
+}
+
+/**
+ * Shows the test time in the results area, rounded to two decimal places.
+ */
+function displayTime(seconds) {
+    resultTime.textContent = seconds.toFixed(2);
+}
+
 // Show a new text whenever the user changes the difficulty
 difficultySelect.addEventListener("change", displayRandomText);
+
+// Start and stop the timer when the buttons are clicked
+startButton.addEventListener("click", startTest);
+stopButton.addEventListener("click", stopTest);
+
+// The test hasn't started yet, so there is nothing to stop
+stopButton.disabled = true;
 
 // Show a text as soon as the page loads
 displayRandomText();
